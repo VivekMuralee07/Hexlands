@@ -1141,7 +1141,8 @@ function drawPlayers() {
   const toGo = p => (st.vpTarget - p.vp > 0 ? `, ${plural(st.vpTarget - p.vp, 'point')} from winning` : '');
   const bank = `<div class="bank" title="Cards left in the bank, and development cards left in the pile">${RES.map(k => `<span class="bk ${k}" title="${RES_LABEL[k]} left in the bank">${icon(k)}<b>${st.bank[k]}</b></span>`).join('')}<button class="bk dev" data-pile title="Development cards left in the pile. Tap to see what is still unseen.">${icon('dev')}<b>${st.devLeft}</b></button><button class="ibtn" data-info title="Game info: costs, points and settings" aria-label="Game info">i</button></div>`;
   // Phones: every player's key numbers sit in one compact strip (the full cards below are hidden there), so nothing drops down over the map.
-  const strip = `<div class="pstrip" role="group" aria-label="Players">${st.players.map((p, i) => {
+  // Collapsed, each chip shows name, points and cards (plus Longest Road / Largest Army holders); tap any chip for the full numbers.
+  const strip = `<div class="pstrip ${S.stripOpen ? 'open' : ''}" role="group" aria-label="Players. Tap for details.">${st.players.map((p, i) => {
     const turn = st.turn === i && st.phase !== 'ended', lead = p.vp === leader && leader >= 3;
     const skippable = st.players[me()].host && i !== me() && !p.bot && !p.connected && (st.turn === i || (st.subphase === 'discard' && st.pendingDiscards[i]) || (st.subphase === 'diamond' && st.pendingDiamond[i]));
     const army = st.largestArmy && st.largestArmy.p === i, road = st.longestRoad && st.longestRoad.p === i;
@@ -1149,11 +1150,11 @@ function drawPlayers() {
     const pend = st.pendingDiscards[i] ? `Discarding ${st.pendingDiscards[i]}` : st.subphase === 'diamond' && st.pendingDiamond[i] ? `Choosing ${st.pendingDiamond[i]}` : '';
     return `<div class="pchip ${turn ? 'turn' : ''} ${i === me() ? 'me' : ''}" style="--pc:${p.color}" aria-label="${esc(p.name)}: ${p.vp} of ${st.vpTarget} points${toGo(p)}, ${p.cards} resource cards, ${p.devCount} development cards, ${p.knights} knights, longest road ${p.roadLen}">
       <span class="pc-top">${p.bot ? icon('bot', 'boticon') : `<span class="dot ${p.connected ? '' : 'off'}"></span>`}<span class="pc-nm">${esc(p.name)}</span><span class="pc-vp ${lead ? 'lead' : ''}" title="Victory points (first to ${st.vpTarget})">${p.vp}</span></span>
-      <span class="pc-stats">${stat('', icon('cards'), p.cards, 'Resource cards in hand')}${stat('', '<i class="dv">?</i>', p.devCount, 'Development cards in hand')}${stat(army ? 'gold' : '', icon('knight'), p.knights, army ? 'Knights played (Largest Army)' : 'Knights played')}${stat(road ? 'gold' : '', ARC, p.roadLen, road ? 'Longest road (holds Longest Road)' : 'Longest road')}</span>
+      <span class="pc-stats">${stat('key', icon('cards'), p.cards, 'Resource cards in hand')}${stat('', '<i class="dv">?</i>', p.devCount, 'Development cards in hand')}${stat(army ? 'gold' : '', icon('knight'), p.knights, army ? 'Knights played (Largest Army)' : 'Knights played')}${stat(road ? 'gold' : '', ARC, p.roadLen, road ? 'Longest road (holds Longest Road)' : 'Longest road')}</span>
       <span class="pc-pieces" style="color:${p.color}" title="Roads, settlements and cities left to build">${[['road', p.pieces.road], ['settlement', p.pieces.settlement], ['city', p.pieces.city]].map(([k, n]) => `<span class="pp">${icon(k)}<b>${n}</b></span>`).join('')}</span>
       ${pend ? `<span class="pc-note">${pend}</span>` : ''}${skippable ? `<button class="pc-skip" data-skip>Skip</button>` : ''}${prog(p)}
     </div>`;
-  }).join('')}</div>`;
+  }).join('')}<button class="pstrip-more" data-strip aria-expanded="${!!S.stripOpen}" aria-label="${S.stripOpen ? 'Hide player details' : 'Show player details'}" title="Player details">${S.stripOpen ? '−' : '+'}</button></div>`;
   $('#players').innerHTML = strip + bank + st.players.map((p, i) => {
     const turn = st.turn === i && st.phase !== 'ended';
     const crown = p.vp === leader && leader >= 3 ? `<span class="crown">${icon('monopoly')}</span>` : '';
@@ -1181,6 +1182,11 @@ function drawPlayers() {
   }).join('');
   $('#players').style.setProperty('--np', st.players.length); $('#players').dataset.np = st.players.length;
   $$('[data-skip]').forEach(b => b.onclick = () => act({ type: 'skip' }));
+  const toggleStrip = () => { S.stripOpen = !S.stripOpen; const ps = $('.pstrip'); if (ps) ps.classList.toggle('open', S.stripOpen); const mb = $('[data-strip]'); if (mb) { mb.setAttribute('aria-expanded', S.stripOpen); mb.setAttribute('aria-label', S.stripOpen ? 'Hide player details' : 'Show player details'); mb.textContent = S.stripOpen ? '−' : '+'; } };
+  $$('.pchip').forEach(c => {
+    c.onclick = e => { if (!e.target.closest('[data-skip]')) toggleStrip(); };
+  });
+  $$('[data-strip]').forEach(b => b.onclick = toggleStrip);
   $$('[data-pile]').forEach(b => b.onclick = openDevPile);
   $$('[data-info]').forEach(b => b.onclick = () => openInfo());
 }
