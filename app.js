@@ -1148,13 +1148,13 @@ function drawPlayers() {
     const army = st.largestArmy && st.largestArmy.p === i, road = st.longestRoad && st.longestRoad.p === i;
     const stat = (cls, ic, n, label) => `<span class="pc-s ${cls}" title="${label}">${ic}<b>${n}</b></span>`;
     const pend = st.pendingDiscards[i] ? `Discarding ${st.pendingDiscards[i]}` : st.subphase === 'diamond' && st.pendingDiamond[i] ? `Choosing ${st.pendingDiamond[i]}` : '';
-    return `<div class="pchip ${turn ? 'turn' : ''} ${i === me() ? 'me' : ''}" style="--pc:${p.color}" tabindex="0" aria-expanded="${!!S.stripOpen}" aria-label="${esc(p.name)}: ${p.vp} of ${st.vpTarget} points${toGo(p)}, ${p.cards} resource cards, ${p.devCount} development cards, ${p.knights} knights, longest road ${p.roadLen}">
+    return `<div class="pchip ${turn ? 'turn' : ''} ${i === me() ? 'me' : ''}" style="--pc:${p.color}" aria-label="${esc(p.name)}: ${p.vp} of ${st.vpTarget} points${toGo(p)}, ${p.cards} resource cards, ${p.devCount} development cards, ${p.knights} knights, longest road ${p.roadLen}">
       <span class="pc-top">${p.bot ? icon('bot', 'boticon') : `<span class="dot ${p.connected ? '' : 'off'}"></span>`}<span class="pc-nm">${esc(p.name)}</span><span class="pc-vp ${lead ? 'lead' : ''}" title="Victory points (first to ${st.vpTarget})">${p.vp}</span></span>
       <span class="pc-stats">${stat('key', icon('cards'), p.cards, 'Resource cards in hand')}${stat('', '<i class="dv">?</i>', p.devCount, 'Development cards in hand')}${stat(army ? 'gold' : '', icon('knight'), p.knights, army ? 'Knights played (Largest Army)' : 'Knights played')}${stat(road ? 'gold' : '', ARC, p.roadLen, road ? 'Longest road (holds Longest Road)' : 'Longest road')}</span>
       <span class="pc-pieces" style="color:${p.color}" title="Roads, settlements and cities left to build">${[['road', p.pieces.road], ['settlement', p.pieces.settlement], ['city', p.pieces.city]].map(([k, n]) => `<span class="pp">${icon(k)}<b>${n}</b></span>`).join('')}</span>
       ${pend ? `<span class="pc-note">${pend}</span>` : ''}${skippable ? `<button class="pc-skip" data-skip>Skip</button>` : ''}${prog(p)}
     </div>`;
-  }).join('')}</div>`;
+  }).join('')}<button class="pstrip-more" data-strip aria-expanded="${!!S.stripOpen}" aria-label="${S.stripOpen ? 'Hide player details' : 'Show player details'}" title="Player details">${S.stripOpen ? '−' : '+'}</button></div>`;
   $('#players').innerHTML = strip + bank + st.players.map((p, i) => {
     const turn = st.turn === i && st.phase !== 'ended';
     const crown = p.vp === leader && leader >= 3 ? `<span class="crown">${icon('monopoly')}</span>` : '';
@@ -1182,11 +1182,11 @@ function drawPlayers() {
   }).join('');
   $('#players').style.setProperty('--np', st.players.length); $('#players').dataset.np = st.players.length;
   $$('[data-skip]').forEach(b => b.onclick = () => act({ type: 'skip' }));
-  const toggleStrip = () => { S.stripOpen = !S.stripOpen; const ps = $('.pstrip'); if (ps) ps.classList.toggle('open', S.stripOpen); $$('.pchip').forEach(c => c.setAttribute('aria-expanded', S.stripOpen)); };
+  const toggleStrip = () => { S.stripOpen = !S.stripOpen; const ps = $('.pstrip'); if (ps) ps.classList.toggle('open', S.stripOpen); const mb = $('[data-strip]'); if (mb) { mb.setAttribute('aria-expanded', S.stripOpen); mb.setAttribute('aria-label', S.stripOpen ? 'Hide player details' : 'Show player details'); mb.textContent = S.stripOpen ? '−' : '+'; } };
   $$('.pchip').forEach(c => {
     c.onclick = e => { if (!e.target.closest('[data-skip]')) toggleStrip(); };
-    c.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('[data-skip]')) { e.preventDefault(); toggleStrip(); } };
   });
+  $$('[data-strip]').forEach(b => b.onclick = toggleStrip);
   $$('[data-pile]').forEach(b => b.onclick = openDevPile);
   $$('[data-info]').forEach(b => b.onclick = () => openInfo());
 }
