@@ -1425,3 +1425,27 @@ button, [role=button], a, label, select, summary { touch-action: manipulation; }
 .pc-prog.near i { background: linear-gradient(90deg, var(--pc, #ffd23f), #ffd23f); }
 @media (prefers-reduced-motion: no-preference) { .pc-prog.near i { animation: nearpulse 1.4s ease-in-out infinite; } }
 @keyframes nearpulse { 50% { filter: brightness(1.5); } }
+
+/* ===== design pass: calmer player strip, smaller home picture, readable text on phones ===== */
+@media (max-width: 760px) {
+  /* player strip: name, points and cards by default; everything else after a tap */
+  .pchip { cursor: pointer; font-size: 12px; gap: 2px; }
+  .pstrip:not(.open) .pc-pieces, .pstrip:not(.open) .pc-s:not(.key):not(.gold) { display: none; }
+  .pstrip:not(.open) .pc-stats { justify-content: flex-start; gap: 4px; }
+  .pc-vp { min-width: 20px; height: 20px; font-size: 12px; }
+  .pc-s { font-size: 12px; } .pc-s .ic { width: 12px; height: 12px; }
+  .pc-s .dv { font-size: 10px; width: 11px; height: 14px; }
+  .pc-pieces { font-size: 11.5px; } .pc-pieces .ic { width: 11px; height: 11px; }
+  .pc-note { font-size: 11.5px; } .pc-skip { font-size: 12px; min-height: 24px; }
+  .players[data-np="2"] .pchip, .players[data-np="3"] .pchip { font-size: 13.5px; }
+  .players[data-np="2"] .pc-s, .players[data-np="3"] .pc-s { font-size: 13px; }
+  .players[data-np="2"] .pc-pieces, .players[data-np="3"] .pc-pieces { font-size: 12.5px; }
+  .pchip:focus-visible { outline: 2px solid #ffd23f; outline-offset: 1px; }
+  /* bigger text where it was 10px or less */
+  .act { font-size: .8rem; }
+  .infobar .banner { font-size: .9rem; }
+  .card .lbl { font-size: .62em; }
+  /* home: the map picture takes about a third of the screen, the controls get the rest */
+  .home { grid-template-rows: minmax(0, 32vh) auto; align-content: center; }
+  .hero-board svg { max-height: 32vh; }
+}
